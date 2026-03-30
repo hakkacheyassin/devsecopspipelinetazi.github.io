@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DevSecOps Pipeline Documentation — Yassine Hakkache</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: #f8f9fb;
+      color: #111;
+    }
+
+    .bg-blob-1 { position: fixed; top: 15%; left: 10%; width: 400px; height: 400px; background: #e5e7eb; border-radius: 50%; opacity: .25; filter: blur(80px); pointer-events: none; animation: float 8s ease-in-out infinite; }
+    .bg-blob-2 { position: fixed; bottom: 10%; right: 8%; width: 500px; height: 500px; background: #d1d5db; border-radius: 50%; opacity: .18; filter: blur(100px); pointer-events: none; animation: float 10s ease-in-out infinite reverse; }
+
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-20px)} }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:none} }
+    @keyframes fadeDown { from{opacity:0;transform:translateY(-16px)} to{opacity:1;transform:none} }
+
+    .fade-in  { animation: fadeIn  .6s ease both; }
+    .fade-in-2{ animation: fadeIn  .6s .1s ease both; }
+    .fade-in-3{ animation: fadeIn  .6s .2s ease both; }
+
+    /* NAV */
+    nav.topnav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid #e5e7eb;
+      box-shadow: 0 1px 12px rgba(0,0,0,.06);
+      animation: fadeDown .5s ease both;
+    }
+    .nav-inner { max-width: 1200px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 0; overflow-x: auto; }
+    .nav-brand { display: flex; align-items: center; gap: 12px; padding: 14px 0; margin-right: 24px; flex-shrink: 0; border-right: 1px solid #e5e7eb; padding-right: 24px; }
+    .nav-brand .logo { width: 36px; height: 36px; background: #000; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+    .nav-brand span { font-weight: 700; font-size: 14px; }
+    .nav-inner a { padding: 16px 14px; color: #6b7280; text-decoration: none; font-size: 13px; font-weight: 500; border-bottom: 2px solid transparent; white-space: nowrap; transition: all .2s; }
+    .nav-inner a:hover { color: #111; border-bottom-color: #111; }
+
+    /* HERO */
+    .hero { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 64px 24px 56px; text-align: center; position: relative; overflow: hidden; }
+    .hero::before { content:''; position:absolute; inset:0; background: linear-gradient(135deg, rgba(0,0,0,.015) 0%, rgba(0,0,0,0) 60%); pointer-events:none; }
+    .hero-badge { display:inline-flex; align-items:center; gap:6px; font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; letter-spacing:.15em; color:#6b7280; background:#f3f4f6; border:1px solid #e5e7eb; padding:5px 14px; border-radius:20px; margin-bottom:20px; }
+    .hero h1 { font-size: clamp(28px,5vw,52px); font-weight: 800; letter-spacing: -.03em; line-height: 1.08; color: #000; }
+    .hero h1 span { color: #6b7280; }
+    .hero .sub { margin-top: 12px; color: #6b7280; font-size: 16px; }
+    .hero .author { margin-top: 8px; font-size: 13px; color: #9ca3af; }
+    .hero .author a { color: #000; text-decoration: none; font-weight: 600; }
+
+    .badge-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 24px; }
+    .hbadge { font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; padding:4px 12px; border-radius:20px; border:1px solid; letter-spacing:.06em; }
+    .hbadge.py  { color: #3776ab; border-color: #3776ab; background: rgba(55,118,171,.07); }
+    .hbadge.go  { color: #00add8; border-color: #00add8; background: rgba(0,173,216,.07); }
+    .hbadge.nd  { color: #68a063; border-color: #68a063; background: rgba(104,160,99,.07); }
+    .hbadge.bk  { color: #111;    border-color: #d1d5db; background: #f9fafb; }
+    .hbadge.pu  { color: #7c3aed; border-color: #c4b5fd; background: rgba(124,58,237,.07); }
+    .hbadge.or  { color: #d97706; border-color: #fcd34d; background: rgba(217,119,6,.07); }
+
+    /* SECTION */
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+    section { padding: 56px 0; border-bottom: 1px solid #f3f4f6; }
+    section:last-child { border-bottom: none; }
+
+    .section-title {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 22px; font-weight: 800; letter-spacing: -.02em;
+      margin-bottom: 28px; padding-bottom: 16px;
+      border-bottom: 2px solid #f3f4f6;
+    }
+    .section-title .s-icon { width: 36px; height: 36px; background: #000; border-radius: 10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size: 16px; }
+
+    /* CARDS */
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 24px; transition: transform .25s, box-shadow .25s; }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 16px 32px rgba(0,0,0,.07); }
+
+    /* SERVICE CARDS */
+    .svc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+    .svc-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 24px; transition: transform .25s, box-shadow .25s; }
+    .svc-card:hover { transform: translateY(-3px); box-shadow: 0 16px 32px rgba(0,0,0,.07); }
+    .svc-card.py { border-top: 3px solid #3776ab; }
+    .svc-card.go { border-top: 3px solid #00add8; }
+    .svc-card.nd { border-top: 3px solid #68a063; }
+    .svc-card.fe { border-top: 3px solid #6b7280; }
+    .svc-card h4 { font-size: 15px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+    .lang-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .lang-dot.py { background: #3776ab; }
+    .lang-dot.go { background: #00add8; }
+    .lang-dot.nd { background: #68a063; }
+    .lang-dot.fe { background: #6b7280; }
+    .svc-table { width: 100%; font-size: 13px; }
+    .svc-table tr td { padding: 5px 0; }
+    .svc-table tr td:first-child { color: #9ca3af; width: 44%; }
+    .svc-table tr td:last-child { color: #111; font-weight: 500; }
+
+    /* FLOW DIAGRAM */
+    .flow-wrap { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 28px 20px; overflow-x: auto; }
+    .flow { display: flex; align-items: stretch; gap: 0; min-width: 900px; }
+    .env-blk { flex: 1; border-radius: 12px; padding: 16px 14px; }
+    .env-blk.dev  { background: #f0f9ff; border: 1px solid #bae6fd; }
+    .env-blk.stg  { background: #fffbeb; border: 1px solid #fde68a; }
+    .env-blk.prod { background: #fff1f2; border: 1px solid #fecdd3; }
+    .env-lbl { font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.12em; text-align:center; margin-bottom:12px; }
+    .env-blk.dev  .env-lbl { color: #0369a1; }
+    .env-blk.stg  .env-lbl { color: #b45309; }
+    .env-blk.prod .env-lbl { color: #be123c; }
+    .spill { display:block; padding:5px 10px; margin:4px 0; border-radius:6px; font-size:11px; font-weight:500; text-align:center; background:rgba(255,255,255,.8); border:1px solid rgba(0,0,0,.07); color:#374151; }
+    .spill.stop   { border-left: 3px solid #ef4444; }
+    .spill.pass   { border-left: 3px solid #22c55e; }
+    .spill.manual { border-left: 3px solid #f59e0b; background: rgba(245,158,11,.06); }
+    .arrow-mid { display:flex; align-items:center; padding:0 10px; color:#9ca3af; font-size:20px; }
+
+    /* STAGE SECTIONS */
+    .stage-block { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; margin: 16px 0; overflow: hidden; }
+    .stage-hdr { padding: 16px 20px; display:flex; align-items:center; gap:14px; border-bottom: 1px solid #f3f4f6; cursor:pointer; transition: background .2s; }
+    .stage-hdr:hover { background: #fafafa; }
+    .stage-num { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; flex-shrink:0; }
+    .stage-num.dev  { background: #eff6ff; color: #1d4ed8; }
+    .stage-num.stg  { background: #fffbeb; color: #b45309; }
+    .stage-num.prod { background: #fff1f2; color: #be123c; }
+    .stage-hdr-title { font-weight: 700; font-size: 14px; flex: 1; }
+    .stage-hdr-desc  { color: #9ca3af; font-size: 12px; font-family:'JetBrains Mono',monospace; }
+    .chevron { margin-left: 8px; font-size: 12px; color: #9ca3af; transition: transform .2s; display: inline-block; }
+    .stage-bdy { padding: 20px 24px; display:none; }
+    .stage-bdy.open { display: block; }
+
+    /* JOB CARDS */
+    .job-card { background: #f9fafb; border: 1px solid #f3f4f6; border-radius: 10px; padding: 16px 18px; margin: 12px 0; }
+    .job-card h5 { font-size: 13px; font-weight: 700; margin-bottom: 8px; display:flex; align-items:center; gap:8px; }
+    .job-card p  { font-size: 12px; color: #6b7280; line-height: 1.6; margin-bottom: 8px; }
+    .tool-badge { font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; padding:2px 8px; border-radius:10px; letter-spacing:.04em; }
+    .tool-badge.shared  { background: rgba(124,58,237,.1); color: #7c3aed; }
+    .tool-badge.specific{ background: rgba(14,165,233,.1); color: #0ea5e9; }
+    .detail-row { display:flex; flex-wrap:wrap; gap:16px; font-size:12px; margin-top:6px; }
+    .detail-row .dt { color: #9ca3af; }
+    .detail-row .dd { color: #374151; }
+
+    /* PILL (code) */
+    code {
+      font-family:'JetBrains Mono',monospace;
+      font-size: 11px;
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      padding: 2px 7px;
+      border-radius: 5px;
+      color: #374151;
+    }
+
+    /* COMPARE GRID */
+    .cmp { display:grid; grid-template-columns:180px 1fr 1fr 1fr; border: 1px solid #e5e7eb; border-radius:10px; overflow:hidden; font-size:12px; margin:14px 0; }
+    .cmp > div { padding:9px 12px; border-bottom:1px solid #f3f4f6; border-right:1px solid #f3f4f6; }
+    .cmp > div:nth-child(4n) { border-right: none; }
+    .cmp .ch  { background:#f9fafb; font-weight:700; color:#111; }
+    .cmp .ch.py { color: #3776ab; }
+    .cmp .ch.go { color: #00add8; }
+    .cmp .ch.nd { color: #68a063; }
+    .cmp .rl  { color: #9ca3af; font-weight:500; }
+
+    /* DATA TABLE */
+    .dtable { width:100%; border-collapse:collapse; font-size:13px; background:#fff; border:1px solid #e5e7eb; border-radius:12px; overflow:hidden; margin:16px 0; }
+    .dtable thead th { background:#f9fafb; padding:11px 14px; text-align:left; font-weight:700; color:#111; border-bottom:1px solid #e5e7eb; font-size:11px; text-transform:uppercase; letter-spacing:.06em; font-family:'JetBrains Mono',monospace; }
+    .dtable tbody td { padding:10px 14px; border-bottom:1px solid #f3f4f6; color:#374151; vertical-align:top; }
+    .dtable tbody tr:last-child td { border-bottom:none; }
+    .dtable tbody tr:hover { background:#fafafa; }
+
+    .tag-stop   { color: #ef4444; font-weight: 700; font-size: 12px; }
+    .tag-pass   { color: #22c55e; font-weight: 700; font-size: 12px; }
+    .tag-manual { color: #f59e0b; font-weight: 700; font-size: 12px; }
+    .check { color: #22c55e; font-weight: 700; }
+    .cross { color: #ef4444; font-weight: 700; }
+    .dash  { color: #d1d5db; }
+
+    /* ARTIFACT GRID */
+    .artifact-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin: 16px 0; }
+    .artifact-item { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; transition: transform .2s, box-shadow .2s; }
+    .artifact-item:hover { transform: translateY(-2px); box-shadow: 0 8px 16px rgba(0,0,0,.06); }
+    .af-name { font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; color:#111; }
+    .af-meta { font-size:11px; color:#9ca3af; margin-top:4px; }
+
+    /* INFRA GRID */
+    .infra-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin: 16px 0; }
+    .infra-item { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; text-align: center; transition: transform .2s, box-shadow .2s; }
+    .infra-item:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(0,0,0,.07); }
+    .infra-icon { font-size: 28px; margin-bottom: 8px; }
+    .infra-name { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+    .infra-desc { font-size: 12px; color: #6b7280; }
+    .infra-self { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:700; letter-spacing:.08em; padding:2px 7px; border-radius:10px; background:#f0fdf4; color:#16a34a; border:1px solid #bbf7d0; margin-top:6px; }
+
+    /* FLOW LEGEND */
+    .legend-dot { display:inline-block; width:12px; height:4px; border-radius:2px; margin-right:5px; vertical-align:middle; }
+
+    /* MERMAID */
+    .mermaid { width: 100%; overflow-x: auto; }
+    .mermaid svg { max-width: 100%; height: auto; margin: 0 auto; display: block; }
+
+    /* FOOTER */
+    footer { text-align:center; padding:40px 24px; border-top:1px solid #e5e7eb; color:#9ca3af; font-size:13px; }
+    footer a { color:#000; font-weight:600; text-decoration:none; }
+
+    @media (max-width: 900px) {
+      .svc-grid { grid-template-columns: 1fr; }
+      .cmp { grid-template-columns: 100px 1fr 1fr 1fr; font-size:11px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg-blob-1"></div>
+<div class="bg-blob-2"></div>
+
+<!-- NAV -->
+<nav class="topnav">
+  <div class="nav-inner">
+    <div class="nav-brand">
+      <div class="logo">⚙</div>
+      <span>DevSecOps</span>
+    </div>
+    <a href="#flowchart">Flowchart</a>
+    <a href="#overview">Overview</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#stages">Stages</a>
+    <a href="#comparison">Comparison</a>
+    <a href="#artifacts">Artifacts</a>
+    <a href="#variables">Variables</a>
+    <a href="#infrastructure">Infrastructure</a>
+    <a href="#stoppoints">Stop Points</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">
+    ⎇ CI/CD PIPELINE DOCUMENTATION
+  </div>
+  <h1>DevSecOps <span>Pipeline</span></h1>
+  <p class="sub">Enterprise-Grade Security Pipeline &mdash; 4 Services &times; 20 Stages &times; 23 Jobs</p>
+  <p class="author">Yassine Hakkache &nbsp;|&nbsp; <a href="https://yhakkache.tech" target="_blank">yhakkache.tech</a></p>
+  <div class="badge-row">
+    <span class="hbadge py">Python · Flask</span>
+    <span class="hbadge go">Go · net/http</span>
+    <span class="hbadge nd">Node.js · Express</span>
+    <span class="hbadge bk">Nginx · Frontend</span>
+    <span class="hbadge bk">20 Stages</span>
+    <span class="hbadge pu">23 Jobs</span>
+    <span class="hbadge or">20+ Security Tools</span>
+  </div>
+</div>
+
+<div class="container" style="position:relative;z-index:1">
+
+<!-- ══ FLOWCHART ══ -->
+<section id="flowchart" class="fade-in">
+  <div class="section-title">
+    <div class="s-icon">⎈</div>
+    Pipeline Flowchart
+  </div>
+  <p style="color:#6b7280;font-size:14px;margin-bottom:20px">Visual representation of the full DevSecOps flow — from feature branch to production.</p>
+
+  <style>
+    /* ── Flowchart layout ── */
+    .fc-wrap { background:#fff; border:1px solid #e5e7eb; border-radius:16px; padding:32px 24px; overflow-x:auto; }
+    .fc { display:flex; flex-direction:column; align-items:center; gap:0; font-family:'JetBrains Mono',monospace; font-size:11px; min-width:700px; }
+
+    /* nodes */
+    .fc-circle { width:80px; height:80px; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; font-weight:700; font-size:10px; flex-shrink:0; }
+    .fc-circle.dev-start { background:#000; border:2px solid #e5e7eb; color:#fff; }
+    .fc-circle.prod-end  { background:#000; border:2px solid #e5e7eb; color:#fff; }
+
+    .fc-node { border:1px solid #e5e7eb; border-radius:10px; padding:8px 14px; background:#f9fafb; color:#111; text-align:center; font-weight:600; line-height:1.5; font-size:11px; }
+    .fc-node.green  { background:#f9fafb; border-color:#d1d5db; color:#111; border-left:3px solid #111; }
+    .fc-node.red    { background:#f9fafb; border-color:#d1d5db; color:#374151; border-left:3px solid #9ca3af; }
+    .fc-node.orange { background:#f9fafb; border-color:#d1d5db; color:#374151; border-left:3px solid #6b7280; }
+
+    /* pipeline blocks */
+    .fc-pipeline { border-radius:14px; padding:16px 20px; width:100%; max-width:680px; }
+    .fc-pipeline.dev-pipe  { background:#111; border:2px solid #374151; }
+    .fc-pipeline.stg-pipe  { background:#1a1a1a; border:2px solid #4b5563; }
+    .fc-pipeline.prod-pipe { background:#0a0a0a; border:2px solid #6b7280; }
+
+    .fc-pipe-label { display:inline-block; font-size:9px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; padding:2px 8px; border-radius:4px; margin-bottom:10px; }
+    .dev-pipe  .fc-pipe-label { background:rgba(255,255,255,.1); color:#9ca3af; }
+    .stg-pipe  .fc-pipe-label { background:rgba(255,255,255,.08); color:#6b7280; }
+    .prod-pipe .fc-pipe-label { background:rgba(255,255,255,.06); color:#6b7280; }
+
+    .fc-pipe-title { font-weight:700; font-size:12px; letter-spacing:.04em; margin-bottom:12px; text-align:center; padding-bottom:10px; color:#fff; border-bottom:1px solid rgba(255,255,255,.1); }
+
+    .fc-stages { display:flex; flex-direction:column; gap:5px; }
+    .fc-stage { border-radius:8px; padding:8px 12px; display:flex; align-items:center; gap:10px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); }
+    .fc-stage-num { width:24px; height:24px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:700; flex-shrink:0; background:rgba(255,255,255,.08); color:#9ca3af; }
+    .fc-stage-content { flex:1; font-size:10px; line-height:1.4; }
+    .fc-stage-title { font-weight:700; color:#f3f4f6; font-size:11px; }
+    .fc-stage-tools { color:#6b7280; font-size:10px; margin-top:1px; }
+    .fc-block-tag { font-size:9px; font-weight:700; padding:1px 7px; border-radius:4px; flex-shrink:0; font-family:'JetBrains Mono',monospace; border:1px solid rgba(255,255,255,.12); color:#9ca3af; background:rgba(255,255,255,.06); }
+
+    /* arrows */
+    .fc-arrow { display:flex; flex-direction:column; align-items:center; gap:0; }
+    .fc-arrow-line { width:1px; height:20px; background:#d1d5db; }
+    .fc-arrow-head { width:0; height:0; border-left:4px solid transparent; border-right:4px solid transparent; border-top:6px solid #d1d5db; }
+    .fc-arrow-label { font-size:9px; font-weight:700; padding:2px 8px; border-radius:4px; font-family:'JetBrains Mono',monospace; border:1px solid #e5e7eb; background:#f9fafb; color:#374151; }
+
+    /* decision row */
+    .fc-decision-row { display:flex; align-items:center; justify-content:center; gap:20px; width:100%; max-width:680px; }
+    .fc-decision-box { background:#fff; border:2px solid #111; border-radius:8px; padding:8px 18px; font-weight:700; font-size:11px; color:#111; text-align:center; }
+    .fc-side-branch { display:flex; flex-direction:column; align-items:center; gap:4px; }
+  </style>
+
+  <div class="fc-wrap">
+    <div class="fc">
+
+      <!-- Developer -->
+      <div class="fc-circle dev-start">
+        <div style="font-size:13px;font-weight:800;letter-spacing:.05em">DEV</div>
+      </div>
+      <div class="fc-arrow"><div class="fc-arrow-line"></div><div class="fc-arrow-head"></div></div>
+
+      <!-- Feature branch -->
+      <div class="fc-node">feature branch —  code </div>
+      <div class="fc-arrow"><div class="fc-arrow-line"></div><div class="fc-arrow-head"></div></div>
+
+      <!-- MR -->
+      <div class="fc-node">Merge Request feature → dev · Code Review + Approve</div>
+      <div class="fc-arrow"><div class="fc-arrow-line"></div><div class="fc-arrow-head"></div></div>
+
+      <!-- Merged to dev -->
+      <div class="fc-node green">Merged to dev branch</div>
+      <div class="fc-arrow"><div class="fc-arrow-line"></div><div class="fc-arrow-head"></div></div>
+
+      <!-- DEV PIPELINE -->
+      <div class="fc-pipeline dev-pipe">
+        <div class="fc-pipe-title">DEV Pipeline — dev branch</div>
+        <div class="fc-stages">
+          <div class="fc-stage">
+            <div class="fc-stage-num">1</div>
+            <div class="fc-stage-content">
+              <div class="fc-stage-title">secret_scan</div>
+              <div class="fc-stage-tools">GitLeaks · TruffleHog</div>
+            </div>
+            <div class="fc-block-tag">blocks</div>
+          </div>
+          <div class="fc-stage">
+            <div class="fc-stage-num">2</div>
+            <div class="fc-stage-content">
+              <div class="fc-stage-title">sast</div>
+              <div class="fc-stage-tools">Semgrep · Bandit · njsscan · gosec</div>
+            </div>
+          </div>
+          <div class="fc-stage">
+            <div class="fc-stage-num">3</div>
+            <div class="fc-stage-content">
+              <div class="fc-stage-title">sca</div>
+              <div class="fc-stage-tools">pip-audit · npm audit · govulncheck</div>
+            </div>
+          </div>
+          <div class="fc-stage">
+            <div class="fc-stage-num">4</div>
+            <div class="fc-stage-content">
+              <div class="fc-stage-title">test</div>
+              <div class="fc-stage-tools">Unit Tests + Coverage</div>
+            </div>
+            <div class="fc-block-tag">blocks</div>
+          </div>
+          <div class="fc-stage">
+            <div class="fc-stage-num">5</div>
+            <div class="fc-stage-content">
+              <div class="fc-stage-title">build</div>
+              <div class="fc-stage-tools">Docker Build + Push to Harbor</div>
+            </div>
+            <div class="fc-block-tag">blocks</div>
+          </div>
+          <div class="fc-stage">
+            <div class="fc-stage-num">6</div>
+            <div class="fc-stage-content">
+              <div class="fc-stage-title">container_scan</div>
+              <div class="fc-stage-tools">Trivy · Grype</div>
+            </div>
+          </div>
+          <div class="fc-stage">
+            <div class="fc-stage-num">7</div>
+            <div class="fc-stage-content">
+              <div class="fc-stage-title">sbom</div>
+              <div class="fc-stage-tools">Syft — CycloneDX + SPDX</div>
+            </div>
+            <div class="fc-block-tag">blocks</div>
+          </div>
+          <div class="fc-stage">
+            <div class="fc-stage-num">8</div>
+            <div class="fc-stage-content">
+              <div class="fc-stage-title">sign</div>
+              <div class="fc-stage-tools">Cosign — Image Signing</div>
+            </div>
+            <div class="fc-block-tag">blocks</div>
+          </div>
+          <div class="fc-stage">
+            <div class="fc-stage-num">9</div>
+            <div class="fc-stage-content">
+              <div class="fc-stage-title">promote</div>
+              <div class="fc-stage-tools">Auto-push to staging + save image SHA</div>
+            </div>
+            <div class="fc-block-tag">blocks</div>
+          </div>
+        </div>
+      </div>
+      <div class="fc-arrow"><div class="fc-arrow-line"></div><div class="fc-arrow-head"></div></div>
+
+      <!-- DEV Decision -->
+      <div class="fc-decision-row">
+        <div class="fc-side-branch">
+          <div class="fc-arrow-label fail">FAIL</div>
+          <div class="fc-arrow"><div class="fc-arrow-line" style="height:12px"></div><div class="fc-arrow-head"></div></div>
+          <div class="fc-node red" style="font-size:10px;padding:6px 12px;">Fix code<br>re-push to dev</div>
+        </div>
+        <div class="fc-decision-box">DEV Pipeline<br>result?</div>
+        <div class="fc-side-branch">
+          <div class="fc-arrow-label pass">PASS</div>
+          <div class="fc-arrow"><div class="fc-arrow-line" style="height:12px"></div><div class="fc-arrow-head"></div></div>
+          <div class="fc-node green" style="font-size:10px;padding:6px 12px;">Auto-promote<br>push to staging</div>
+        </div>
+      </div>
+      <div class="fc-arrow"><div class="fc-arrow-line"></div><div class="fc-arrow-head"></div></div>
+
+      <!-- Auto-merged to staging -->
+      <div class="fc-node green">Auto-promoted to staging branch</div>
+      <div class="fc-arrow"><div class="fc-arrow-line"></div><div class="fc-arrow-head"></div></div>
+
+      <!-- STG PIPELINE -->
+      <div class="fc-pipeline stg-pipe">
+        <div class="fc-pipe-title">STG Pipeline — staging branch (same image from DEV)</div>
+        <div class="fc-stages">
+          <div class="fc-stage">
+            <div class="fc-stage-num">1</div>
+            <div class="fc-stage-content">
+              <div class="fc-stage-title">deploy_stg</div>
+              <div class="fc-stage-tools">Deploy SAME image → ArgoCD → K3s</div>
+            </div>
+            <div class="fc-block-tag">blocks</div>
+          </div>
+          <div class="fc-stage">
+            <div class="fc-stage-num">2</div>
+            <div class="fc-stage-content">
+              <div class="fc-stage-title">smoke_stg</div>
+              <div class="fc-stage-tools">/health + /api checks</div>
+            </div>
+            <div class="fc-block-tag">blocks</div>
+          </div>
+          <div class="fc-stage">
+            <div class="fc-stage-num">3</div>
+            <div class="fc-stage-content">
+              <div class="fc-stage-title">dast_stg</div>
+              <div class="fc-stage-tools">OWASP ZAP — Baseline Scan</div>
+            </div>
+          </div>
+          <div class="fc-stage">
+            <div class="fc-stage-num">4</div>
+            <div class="fc-stage-content">
+              <div class="fc-stage-title">quality_gate_stg</div>
+              <div class="fc-stage-tools">SonarQube — Coverage >= 70%</div>
+            </div>
+            <div class="fc-block-tag">blocks</div>
+          </div>
+          <div class="fc-stage">
+            <div class="fc-stage-num">5</div>
+            <div class="fc-stage-content">
+              <div class="fc-stage-title">defectdojo_stg</div>
+              <div class="fc-stage-tools">Download dev artifacts via API + Upload all reports</div>
+            </div>
+          </div>
+          <div class="fc-stage">
+            <div class="fc-stage-num">6</div>
+            <div class="fc-stage-content">
+              <div class="fc-stage-title">promote_to_production</div>
+              <div class="fc-stage-tools">Manual — Lead/SRE approves → auto-merge staging → main</div>
+            </div>
+            <div class="fc-block-tag">manual</div>
+          </div>
+        </div>
+      </div>
+      <div class="fc-arrow"><div class="fc-arrow-line"></div><div class="fc-arrow-head"></div></div>
+
+      <!-- STG Decision -->
+      <div class="fc-decision-row">
+        <div class="fc-side-branch">
+          <div class="fc-arrow-label fail">FAIL</div>
+          <div class="fc-arrow"><div class="fc-arrow-line" style="height:12px"></div><div class="fc-arrow-head"></div></div>
+          <div class="fc-node red" style="font-size:10px;padding:6px 12px;">Fix → push to dev<br>re-flow to staging</div>
+        </div>
+        <div class="fc-decision-box">STG Pipeline<br>result?</div>
+        <div class="fc-side-branch">
+          <div class="fc-arrow-label pass">PASS</div>
+          <div class="fc-arrow"><div class="fc-arrow-line" style="height:12px"></div><div class="fc-arrow-head"></div></div>
+          <div class="fc-node orange" style="font-size:10px;padding:6px 12px;">promote_to_production<br>Manual — Lead clicks Play<br>Auto-merges staging → main</div>
+        </div>
+      </div>
+      <div class="fc-arrow"><div class="fc-arrow-line"></div><div class="fc-arrow-head"></div></div>
+
+      <!-- Approved -->
+      <div class="fc-node green">Auto-merged to main branch</div>
+      <div class="fc-arrow"><div class="fc-arrow-line"></div><div class="fc-arrow-head"></div></div>
+
+      <!-- PROD PIPELINE -->
+      <div class="fc-pipeline prod-pipe">
+        <div class="fc-pipe-title">PROD Pipeline — main branch (same image from DEV)</div>
+        <div class="fc-stages">
+          <div class="fc-stage">
+            <div class="fc-stage-num">1</div>
+            <div class="fc-stage-content">
+              <div class="fc-stage-title">deploy_prod</div>
+              <div class="fc-stage-tools">Deploy SAME image → ArgoCD → Production</div>
+            </div>
+            <div class="fc-block-tag">manual</div>
+          </div>
+          <div class="fc-stage">
+            <div class="fc-stage-num">2</div>
+            <div class="fc-stage-content">
+              <div class="fc-stage-title">smoke_prod</div>
+              <div class="fc-stage-tools">/health + /api — triggers rollback if fails</div>
+            </div>
+            <div class="fc-block-tag">blocks</div>
+          </div>
+          <div class="fc-stage">
+            <div class="fc-stage-num">3</div>
+            <div class="fc-stage-content">
+              <div class="fc-stage-title">dast_prod</div>
+              <div class="fc-stage-tools">ZAP DAST — Baseline only</div>
+            </div>
+          </div>
+          <div class="fc-stage">
+            <div class="fc-stage-num">4</div>
+            <div class="fc-stage-content">
+              <div class="fc-stage-title">defectdojo_prod</div>
+              <div class="fc-stage-tools">Upload PROD reports</div>
+            </div>
+          </div>
+          <div class="fc-stage" style="border-style:dashed;opacity:.7;">
+            <div class="fc-stage-num">5</div>
+            <div class="fc-stage-content">
+              <div class="fc-stage-title">rollback</div>
+              <div class="fc-stage-tools">Revert to previous image tag via ArgoCD</div>
+            </div>
+            <div class="fc-block-tag">emergency</div>
+          </div>
+        </div>
+      </div>
+      <div class="fc-arrow"><div class="fc-arrow-line"></div><div class="fc-arrow-head"></div></div>
+
+      <!-- Production Live -->
+      <div class="fc-circle prod-end">
+        <div style="font-size:13px;font-weight:800;letter-spacing:.05em">LIVE</div>
+      </div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#9ca3af;margin-top:8px;text-align:center;">https://{service}.apps.yhakkache.tech</div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══ OVERVIEW ══ -->
+<section id="overview" class="fade-in">
+  <div class="section-title">
+    <div class="s-icon">◫</div>
+    Service Overview
+  </div>
+  <div class="svc-grid">
+    <div class="svc-card py card">
+      <h4><span class="lang-dot py"></span> user-service</h4>
+      <table class="svc-table">
+        <tr><td>Language</td><td>Python 3.11</td></tr>
+        <tr><td>Framework</td><td>Flask</td></tr>
+        <tr><td>Port</td><td>:5000</td></tr>
+        <tr><td>Unit Tests</td><td>26 tests (99% coverage)</td></tr>
+        <tr><td>SAST Tools</td><td>Semgrep, Bandit</td></tr>
+        <tr><td>SCA Tools</td><td>pip-audit</td></tr>
+        <tr><td>DefectDojo</td><td>Engagement #1</td></tr>
+        <tr><td>Image Size</td><td>~150 MB</td></tr>
+      </table>
+    </div>
+    <div class="svc-card go card">
+      <h4><span class="lang-dot go"></span> wallet-service</h4>
+      <table class="svc-table">
+        <tr><td>Language</td><td>Go 1.24</td></tr>
+        <tr><td>Framework</td><td>net/http (stdlib)</td></tr>
+        <tr><td>Port</td><td>:8081</td></tr>
+        <tr><td>Unit Tests</td><td>17 tests (80% coverage)</td></tr>
+        <tr><td>SAST Tools</td><td>Semgrep, gosec, go vet</td></tr>
+        <tr><td>SCA Tools</td><td>govulncheck</td></tr>
+        <tr><td>DefectDojo</td><td>Engagement #3</td></tr>
+        <tr><td>Image Size</td><td>~15 MB (multi-stage)</td></tr>
+      </table>
+    </div>
+    <div class="svc-card nd card">
+      <h4><span class="lang-dot nd"></span> transaction-service</h4>
+      <table class="svc-table">
+        <tr><td>Language</td><td>Node.js 18</td></tr>
+        <tr><td>Framework</td><td>Express.js</td></tr>
+        <tr><td>Port</td><td>:3000</td></tr>
+        <tr><td>Unit Tests</td><td>22 tests (100% coverage)</td></tr>
+        <tr><td>SAST Tools</td><td>Semgrep, njsscan, ESLint</td></tr>
+        <tr><td>SCA Tools</td><td>npm audit</td></tr>
+        <tr><td>DefectDojo</td><td>Engagement #2</td></tr>
+        <tr><td>Image Size</td><td>~120 MB</td></tr>
+      </table>
+    </div>
+    <div class="svc-card fe card">
+      <h4><span class="lang-dot fe"></span> frontend</h4>
+      <table class="svc-table">
+        <tr><td>Type</td><td>Static Dashboard</td></tr>
+        <tr><td>Server</td><td>Nginx 1.25 (Alpine)</td></tr>
+        <tr><td>Port</td><td>:80</td></tr>
+        <tr><td>Pipeline</td><td>3 stages (build → deploy → verify)</td></tr>
+        <tr><td>Deploy</td><td>GitOps + ArgoCD (STG + PROD)</td></tr>
+        <tr><td>Health</td><td>/health endpoint</td></tr>
+        <tr><td>Image Size</td><td>~25 MB</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ══ ARCHITECTURE ══ -->
+<section id="architecture" class="fade-in-2">
+  <div class="section-title">
+    <div class="s-icon">⟿</div>
+    Pipeline Architecture
+  </div>
+  <p style="color:#6b7280;font-size:14px;margin-bottom:20px">Each microservice follows the <strong style="color:#111">Build Once, Deploy Everywhere</strong> model: <strong style="color:#111">DEV → STG → PROD</strong>. The DEV pipeline builds the image once and runs all security scans. Staging and Production deploy the <strong>same image</strong> — no rebuild. This ensures reproducibility and supply chain integrity.</p>
+
+  <div class="flow-wrap">
+    <div class="flow">
+      <div class="env-blk dev">
+        <div class="env-lbl">DEV — Scan &amp; Build</div>
+        <span class="spill stop">1. Secret Scan</span>
+        <span class="spill pass">2. SAST</span>
+        <span class="spill pass">3. SCA</span>
+        <span class="spill stop">4. Unit Tests</span>
+        <span class="spill stop">5. Docker Build</span>
+        <span class="spill pass">6. Container Scan</span>
+        <span class="spill stop">7. SBOM</span>
+        <span class="spill stop">8. Image Signing</span>
+        <span class="spill stop">9. Auto-Promote</span>
+      </div>
+      <div class="arrow-mid">→</div>
+      <div class="env-blk stg">
+        <div class="env-lbl">Staging — Same Image</div>
+        <span class="spill stop">1. Deploy STG</span>
+        <span class="spill stop">2. Smoke Test</span>
+        <span class="spill pass">3. DAST (ZAP)</span>
+        <span class="spill stop">4. Quality Gate</span>
+        <span class="spill pass">5. DefectDojo</span>
+        <span class="spill manual">6. Promote Prod 🔒</span>
+      </div>
+      <div class="arrow-mid">→</div>
+      <div class="env-blk prod">
+        <div class="env-lbl">Production — Same Image</div>
+        <span class="spill manual">1. Deploy PROD 🔒</span>
+        <span class="spill stop">2. Smoke Test</span>
+        <span class="spill pass">3. DAST Baseline</span>
+        <span class="spill pass">4. DefectDojo</span>
+        <span class="spill manual">5. Rollback 🔒</span>
+      </div>
+    </div>
+  </div>
+  <p style="font-size:12px;color:#9ca3af;margin-top:10px">
+    <span class="legend-dot" style="background:#ef4444"></span> Blocks on failure &nbsp;&nbsp;
+    <span class="legend-dot" style="background:#22c55e"></span> Allowed to fail &nbsp;&nbsp;
+    <span class="legend-dot" style="background:#f59e0b"></span> Manual trigger
+  </p>
+</section>
+
+<!-- ══ STAGES ══ -->
+<section id="stages">
+  <div class="section-title">
+    <div class="s-icon">◈</div>
+    Stage Details
+  </div>
+
+  <!-- Stage 1 -->
+  <div class="stage-block">
+    <div class="stage-hdr" onclick="toggle(this)">
+      <div class="stage-num dev">1</div>
+      <span class="stage-hdr-title">Secret Scanning</span>
+      <span class="stage-hdr-desc">Detect hardcoded credentials before code is built</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="stage-bdy">
+      <p style="font-size:13px;color:#6b7280;margin-bottom:14px">First line of defense. If secrets are found, the pipeline stops immediately — no image is ever built from compromised code.</p>
+      <div class="job-card">
+        <h5>Job 1: GitLeaks <span class="tool-badge shared">Shared</span></h5>
+        <p>Scans the current source tree with 1000+ regex patterns for API keys, tokens, and passwords.</p>
+        <div class="detail-row">
+          <div><span class="dt">Image: </span><code>zricethezav/gitleaks:v8.18.0</code></div>
+          <div><span class="dt">Output: </span><code>gitleaks-report.json</code></div>
+          <div><span class="dt">Failure: </span><span class="tag-stop">Blocks pipeline</span></div>
+        </div>
+      </div>
+      <div class="job-card">
+        <h5>Job 2: TruffleHog <span class="tool-badge shared">Shared</span></h5>
+        <p>Scans git history and uses entropy analysis to detect random strings that are likely tokens — only flags <strong>verified</strong> secrets (confirmed still active). Uses <code>--only-verified</code> and <code>--exclude-paths=.git</code> to reduce false positives.</p>
+        <div class="detail-row">
+          <div><span class="dt">Image: </span><code>trufflesecurity/trufflehog:3.63.0</code></div>
+          <div><span class="dt">Output: </span><code>trufflehog-report.json</code></div>
+          <div><span class="dt">Failure: </span><span class="tag-pass">Allowed (false positives)</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage 2 -->
+  <div class="stage-block">
+    <div class="stage-hdr" onclick="toggle(this)">
+      <div class="stage-num dev">2</div>
+      <span class="stage-hdr-title">SAST — Static Application Security Testing</span>
+      <span class="stage-hdr-desc">Analyze source code without executing it</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="stage-bdy">
+      <p style="font-size:13px;color:#6b7280;margin-bottom:14px">Examines code patterns to find vulnerabilities. Each language gets its own specialized scanner in addition to shared Semgrep analysis.</p>
+      <div class="job-card">
+        <h5>Job 3: Semgrep <span class="tool-badge shared">Shared</span></h5>
+        <p>Multi-language SAST engine with <code>--config=auto</code> that applies the right ruleset (p/python, p/golang, p/javascript, p/owasp-top-10).</p>
+        <div class="detail-row">
+          <div><span class="dt">Image: </span><code>semgrep/semgrep:latest</code></div>
+          <div><span class="dt">Output: </span><code>semgrep-report.json</code></div>
+          <div><span class="dt">Failure: </span><span class="tag-pass">Allowed (false positives)</span></div>
+        </div>
+      </div>
+      <div class="job-card">
+        <h5>Job 4: Language-Specific SAST <span class="tool-badge specific">Per-Language</span></h5>
+        <div class="cmp">
+          <div class="ch">Detail</div>
+          <div class="ch py">Python — Bandit</div>
+          <div class="ch go">Go — gosec</div>
+          <div class="ch nd">Node.js — njsscan</div>
+          <div class="rl">Image</div>
+          <div><code>python:3.11-slim</code></div>
+          <div><code>golang:1.24-alpine</code></div>
+          <div><code>python:3.11-slim</code></div>
+          <div class="rl">Detects</div>
+          <div>eval(), subprocess, pickle, weak crypto</div>
+          <div>Hardcoded creds, SQL concat, weak crypto</div>
+          <div>eval(), child_process, prototype pollution</div>
+          <div class="rl">Output</div>
+          <div><code>bandit-report.json</code></div>
+          <div><code>gosec-report.json</code></div>
+          <div><code>njsscan-report.json</code></div>
+        </div>
+      </div>
+      <div class="job-card">
+        <h5>Job 5: Linter / Extra SAST <span class="tool-badge specific">Go &amp; Node.js only</span></h5>
+        <p><strong>Go:</strong> <code>go vet</code> — printf format mismatches, unreachable code, mutex issues.<br>
+        <strong>Node.js:</strong> <code>eslint + eslint-plugin-security</code> — object injection, non-literal regexp (ReDoS), eval patterns.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage 3 -->
+  <div class="stage-block">
+    <div class="stage-hdr" onclick="toggle(this)">
+      <div class="stage-num dev">3</div>
+      <span class="stage-hdr-title">SCA — Software Composition Analysis</span>
+      <span class="stage-hdr-desc">Scan third-party dependencies for known vulnerabilities</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="stage-bdy">
+      <p style="font-size:13px;color:#6b7280;margin-bottom:14px">~80% of modern applications consist of third-party code. SCA checks those dependencies against vulnerability databases.</p>
+      <div class="cmp">
+        <div class="ch">Detail</div>
+        <div class="ch py">Python</div>
+        <div class="ch go">Go</div>
+        <div class="ch nd">Node.js</div>
+        <div class="rl">Primary Tool</div>
+        <div><code>pip-audit</code> (PyPI/OSV DB)</div>
+        <div><code>govulncheck</code> (vuln.go.dev)</div>
+        <div><code>npm audit</code> (npm Advisory)</div>
+        <div class="rl">Secondary Tool</div>
+        <div class="dash">—</div>
+        <div class="dash">—</div>
+        <div class="dash">—</div>
+        <div class="rl">Why This Tool</div>
+        <div>PyPI + OSV DB coverage</div>
+        <div>Official Go tool; only flags called functions</div>
+        <div>Built into npm; covers deep dep trees</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage 4 -->
+  <div class="stage-block">
+    <div class="stage-hdr" onclick="toggle(this)">
+      <div class="stage-num dev">4</div>
+      <span class="stage-hdr-title">Unit Tests + Coverage</span>
+      <span class="stage-hdr-desc">Verify application logic before building</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="stage-bdy">
+      <div class="cmp">
+        <div class="ch">Detail</div>
+        <div class="ch py">Python</div>
+        <div class="ch go">Go</div>
+        <div class="ch nd">Node.js</div>
+        <div class="rl">Framework</div><div>pytest + pytest-cov</div><div>go test (built-in)</div><div>Jest + Supertest</div>
+        <div class="rl">Tests</div><div>26 tests, 7 groups</div><div>17 tests, 8 groups</div><div>22 tests, 7 groups</div>
+        <div class="rl">Coverage</div><div>99%</div><div>80%</div><div>100%</div>
+        <div class="rl">Coverage Format</div><div>Cobertura XML</div><div>coverage.out → Cobertura</div><div>LCOV</div>
+        <div class="rl">Report</div><div><code>junit-report.xml</code></div><div><code>junit-report.xml</code></div><div><code>junit.xml</code></div>
+        <div class="rl">Race Detection</div><div class="dash">—</div><div class="check">✓ -race flag</div><div class="dash">—</div>
+        <div class="rl">Failure</div><div class="tag-stop">Blocks pipeline</div><div class="tag-stop">Blocks pipeline</div><div class="tag-stop">Blocks pipeline</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage 5 -->
+  <div class="stage-block">
+    <div class="stage-hdr" onclick="toggle(this)">
+      <div class="stage-num dev">5</div>
+      <span class="stage-hdr-title">Docker Build + Push to Harbor</span>
+      <span class="stage-hdr-desc">Build container image and push to private registry</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="stage-bdy">
+      <div class="job-card">
+        <h5>Job: docker_build <span class="tool-badge shared">Shared</span></h5>
+        <div class="detail-row">
+          <div><span class="dt">Image: </span><code>docker:27-cli</code></div>
+          <div><span class="dt">Registry: </span><code>devsecops-demo-harbor.yhakkache.tech</code></div>
+          <div><span class="dt">Tags: </span><code>${IMAGE_NAME}:${CI_COMMIT_SHORT_SHA}</code> + <code>:latest</code></div>
+          <div><span class="dt">Method: </span>Host Docker socket mount (<code>/var/run/docker.sock</code>) — no DinD service</div>
+        </div>
+      </div>
+      <div class="cmp">
+        <div class="ch">Dockerfile</div>
+        <div class="ch py">Python</div>
+        <div class="ch go">Go</div>
+        <div class="ch nd">Node.js</div>
+        <div class="rl">Base Image</div>
+        <div><code>python:3.11-slim</code></div>
+        <div>Multi-stage: <code>golang:1.24</code> → <code>alpine:3.18</code></div>
+        <div><code>node:18-alpine</code></div>
+        <div class="rl">Result Size</div><div>~150 MB</div><div>~15 MB</div><div>~120 MB</div>
+        <div class="rl">Install</div>
+        <div><code>pip install</code></div>
+        <div><code>go build</code> → binary only</div>
+        <div><code>npm ci --production</code></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage 6 -->
+  <div class="stage-block">
+    <div class="stage-hdr" onclick="toggle(this)">
+      <div class="stage-num dev">6</div>
+      <span class="stage-hdr-title">Container Scanning</span>
+      <span class="stage-hdr-desc">Scan the built image for OS-level and library vulnerabilities</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="stage-bdy">
+      <div class="job-card">
+        <h5>Job 9: Trivy (Aqua Security) <span class="tool-badge shared">Shared</span></h5>
+        <div class="detail-row">
+          <div><span class="dt">Image: </span><code>aquasec/trivy:latest</code></div>
+          <div><span class="dt">Severity: </span>HIGH, CRITICAL</div>
+          <div><span class="dt">Output: </span><code>trivy-report.json</code></div>
+        </div>
+      </div>
+      <div class="job-card">
+        <h5>Job 10: Grype (Anchore) <span class="tool-badge shared">Shared</span></h5>
+        <div class="detail-row">
+          <div><span class="dt">Image: </span><code>alpine:3.18</code> + <code>curl install grype</code> (anchore image is distroless — no shell)</div>
+          <div><span class="dt">Output: </span><code>grype-report.json</code></div>
+          <div><span class="dt">Failure: </span><span class="tag-pass">Allowed</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage 7 -->
+  <div class="stage-block">
+    <div class="stage-hdr" onclick="toggle(this)">
+      <div class="stage-num dev">7</div>
+      <span class="stage-hdr-title">SBOM — Software Bill of Materials</span>
+      <span class="stage-hdr-desc">Full inventory of every component in the image</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="stage-bdy">
+      <p style="font-size:13px;color:#6b7280;margin-bottom:14px">Produces a complete list of all packages, libraries, and their versions — essential for supply chain security and compliance. CycloneDX (OWASP) + SPDX (ISO). Retained 30 days.</p>
+      <div class="job-card">
+        <h5>Job 11: Syft (Anchore) <span class="tool-badge shared">Shared</span></h5>
+        <div class="detail-row">
+          <div><span class="dt">Image: </span><code>alpine:3.18</code> + <code>curl install syft</code> (anchore image is distroless — no shell)</div>
+          <div><span class="dt">Outputs: </span><code>sbom-cyclonedx.json</code>, <code>sbom-spdx.json</code></div>
+          <div><span class="dt">Retention: </span>30 days</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage 8 -->
+  <div class="stage-block">
+    <div class="stage-hdr" onclick="toggle(this)">
+      <div class="stage-num dev">8</div>
+      <span class="stage-hdr-title">Image Signing — Cosign</span>
+      <span class="stage-hdr-desc">Cryptographically sign the image to prevent tampering</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="stage-bdy">
+      <p style="font-size:13px;color:#6b7280;margin-bottom:14px">Signs the Docker image with a private key via Sigstore Cosign, then verifies the signature. Kubernetes can enforce that only signed images are deployed.</p>
+      <div class="job-card">
+        <h5>Job 12: Cosign (Sigstore) <span class="tool-badge shared">Shared</span></h5>
+        <div class="detail-row">
+          <div><span class="dt">Image: </span><code>bitnami/cosign:latest</code></div>
+          <div><span class="dt">Sign: </span><code>cosign sign --key env://COSIGN_KEY</code></div>
+          <div><span class="dt">Verify: </span><code>cosign verify --key env://COSIGN_PUB</code></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage 9 -->
+  <div class="stage-block">
+    <div class="stage-hdr" onclick="toggle(this)">
+      <div class="stage-num dev">9</div>
+      <span class="stage-hdr-title">Promote — Auto-push to Staging</span>
+      <span class="stage-hdr-desc">Push code to staging branch + save image tag for reuse</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="stage-bdy">
+      <p style="font-size:13px;color:#6b7280;margin-bottom:14px">Final DEV stage. Uses <code>git push</code> to auto-promote code from <code>dev</code> to <code>staging</code> branch, which triggers the STG pipeline. Also saves <code>$IMAGE_TAG</code> to <code>.promote-image-tag</code> artifact so staging/prod deploy the exact same image — no rebuild.</p>
+      <div class="job-card">
+        <h5>Job 13: promote_to_staging</h5>
+        <div class="detail-row">
+          <div><span class="dt">Mechanism: </span><code>git push origin HEAD:staging</code></div>
+          <div><span class="dt">Artifact: </span><code>.promote-image-tag</code> (contains <code>$CI_COMMIT_SHORT_SHA</code>)</div>
+          <div><span class="dt">Failure: </span><span class="tag-stop">Blocks pipeline</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage 10 -->
+  <div class="stage-block">
+    <div class="stage-hdr" onclick="toggle(this)">
+      <div class="stage-num stg">10</div>
+      <span class="stage-hdr-title">Deploy to Staging (GitOps)</span>
+      <span class="stage-hdr-desc">Update image tag in GitOps repo → ArgoCD auto-syncs</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="stage-bdy">
+      <p style="font-size:13px;color:#6b7280;margin-bottom:14px">Uses the GitOps pattern: the pipeline clones the <code>infra-gitops</code> repo using <code>oauth2:${GITLAB_PAT}</code> (cross-project access), reads the image tag from <code>.promote-image-tag</code>, updates the <code>newTag</code> in the Kustomize overlay, commits, and pushes. ArgoCD watches the repo and automatically deploys to K3s.</p>
+      <div class="job-card">
+        <h5>Job 14: deploy_staging</h5>
+        <div class="detail-row">
+          <div><span class="dt">Image: </span><code>alpine:3.18</code></div>
+          <div><span class="dt">Mechanism: </span><code>sed</code> → update <code>kustomization.yaml</code> → <code>git push</code></div>
+          <div><span class="dt">Wait: </span>30s for ArgoCD sync</div>
+          <div><span class="dt">Failure: </span><span class="tag-stop">Blocks pipeline</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage 11 -->
+  <div class="stage-block">
+    <div class="stage-hdr" onclick="toggle(this)">
+      <div class="stage-num stg">11</div>
+      <span class="stage-hdr-title">Smoke Test (Staging)</span>
+      <span class="stage-hdr-desc">Verify the deployed application is alive and responding</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="stage-bdy">
+      <p style="font-size:13px;color:#6b7280;margin-bottom:14px">Uses <code>wget --no-check-certificate</code> on <code>alpine:3.18</code> instead of curl (Alpine musl libc has TLS read issues with HAProxy). Runner uses <code>network_mode: host</code> for direct access to the cluster network.</p>
+      <div class="job-card">
+        <h5>Job 15: smoke_test_stg <span class="tool-badge shared">Shared</span></h5>
+        <div class="detail-row">
+          <div><span class="dt">Image: </span><code>alpine:3.18</code></div>
+          <div><span class="dt">Tool: </span><code>wget --spider --no-check-certificate</code></div>
+          <div><span class="dt">Target: </span><code>https://stg-${APP_NAME}.apps.yhakkache.tech</code></div>
+          <div><span class="dt">Failure: </span><span class="tag-stop">Blocks pipeline</span></div>
+        </div>
+      </div>
+      <div class="cmp">
+        <div class="ch">Endpoint</div><div class="ch py">Python</div><div class="ch go">Go</div><div class="ch nd">Node.js</div>
+        <div class="rl">Health</div><div>/health</div><div>/health</div><div>/health</div>
+        <div class="rl">API</div><div>/api/users</div><div>/api/wallets</div><div>/api/logs</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage 12 -->
+  <div class="stage-block">
+    <div class="stage-hdr" onclick="toggle(this)">
+      <div class="stage-num stg">12</div>
+      <span class="stage-hdr-title">DAST — Dynamic Application Security Testing</span>
+      <span class="stage-hdr-desc">Attack the running application to find runtime vulnerabilities</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="stage-bdy">
+      <p style="font-size:13px;color:#6b7280;margin-bottom:14px">OWASP ZAP performs a baseline scan against the live staging application, testing for SQL injection, XSS, CSRF, missing security headers, and information disclosure.</p>
+      <div class="job-card">
+        <h5>Job 16: OWASP ZAP (Staging) <span class="tool-badge shared">Shared</span></h5>
+        <p>ZAP Docker image requires <code>/zap/wrk</code> to exist for file-based output. The job creates this directory with <code>mkdir -p /zap/wrk</code>, then copies reports to the build directory for artifact collection.</p>
+        <div class="detail-row">
+          <div><span class="dt">Image: </span><code>ghcr.io/zaproxy/zaproxy:stable</code></div>
+          <div><span class="dt">Mode: </span>Baseline scan (5–10 min)</div>
+          <div><span class="dt">Workdir: </span><code>mkdir -p /zap/wrk</code> → <code>cp /zap/wrk/zap-*.* .</code></div>
+          <div><span class="dt">Outputs: </span><code>zap-stg-report.json</code>, <code>zap-stg-report.html</code></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage 13 -->
+  <div class="stage-block">
+    <div class="stage-hdr" onclick="toggle(this)">
+      <div class="stage-num stg">13</div>
+      <span class="stage-hdr-title">SonarQube Quality Gate</span>
+      <span class="stage-hdr-desc">Code quality decision point — pass or no production</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="stage-bdy">
+      <p style="font-size:13px;color:#6b7280;margin-bottom:14px">SonarQube v10.7.0 (self-hosted) analyzes code quality, coverage, bugs, and security hotspots. Configuration is read from <code>sonar-project.properties</code> at the repo root. With <code>sonar.qualitygate.wait=true</code>, the pipeline blocks until the result is returned.</p>
+      <div class="job-card">
+        <h5>Job 17: sonarqube_check <span class="tool-badge shared">Shared</span></h5>
+        <div class="detail-row">
+          <div><span class="dt">Image: </span><code>sonarsource/sonar-scanner-cli:latest</code></div>
+          <div><span class="dt">Instance: </span><code>https://devsecops-demo-sonar.yhakkache.tech</code></div>
+          <div><span class="dt">Config: </span><code>sonar-project.properties</code> (projectKey, sources, exclusions, test paths, JUnit report)</div>
+          <div><span class="dt">Quality Gate: </span>Sonar way (built-in, compliant)</div>
+          <div><span class="dt">Failure: </span><span class="tag-stop">Blocks pipeline</span> — no production without passing</div>
+        </div>
+      </div>
+      <table class="dtable">
+        <thead><tr><th>Metric</th><th>Threshold</th></tr></thead>
+        <tbody>
+          <tr><td>Coverage</td><td>≥ 70%</td></tr>
+          <tr><td>Critical Bugs</td><td>0</td></tr>
+          <tr><td>Security Hotspots</td><td>All reviewed</td></tr>
+          <tr><td>Code Smells</td><td>Acceptable level</td></tr>
+          <tr><td>Duplicated Code</td><td>&lt; 3%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Stage 14 -->
+  <div class="stage-block">
+    <div class="stage-hdr" onclick="toggle(this)">
+      <div class="stage-num stg">14</div>
+      <span class="stage-hdr-title">DefectDojo — Vulnerability Management</span>
+      <span class="stage-hdr-desc">Centralize all scan reports for tracking and triage</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="stage-bdy">
+      <p style="font-size:13px;color:#6b7280;margin-bottom:14px">Runs on the <strong style="color:#111">staging branch</strong>. Since scan artifacts are produced on the <code>dev</code> branch (different pipeline), the job downloads them via the <strong style="color:#111">GitLab API</strong>: <code>curl --header "PRIVATE-TOKEN: ${GITLAB_PAT}" "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/jobs/artifacts/dev/download?job={JOB_NAME}"</code> → <code>unzip</code>. The ZAP STG report is available from the current pipeline's <code>dast_stg</code> stage. Each service maps to a dedicated DefectDojo engagement.</p>
+      <div class="job-card">
+        <h5>Cross-Pipeline Artifact Download <span class="tool-badge specific">Architecture Note</span></h5>
+        <p>GitLab limits <code>needs:</code> to 5 entries, and <code>needs:project</code> cannot use <code>$CI_PROJECT_PATH</code> variables. The solution: download artifacts from the latest successful dev pipeline via the GitLab REST API using <code>GITLAB_PAT</code>, then <code>unzip</code> them into the build directory before uploading to DefectDojo.</p>
+      </div>
+      <table class="dtable">
+        <thead><tr><th>Report</th><th>Scan Type</th><th>Source Stage</th></tr></thead>
+        <tbody>
+          <tr><td><code>gitleaks-report.json</code></td><td>Gitleaks Scan</td><td>Secret Scan</td></tr>
+          <tr><td><code>trufflehog-report.json</code></td><td>Trufflehog Scan</td><td>Secret Scan</td></tr>
+          <tr><td><code>semgrep-report.json</code></td><td>Semgrep JSON Report</td><td>SAST</td></tr>
+          <tr><td><code>bandit / gosec / njsscan</code></td><td>Per-language scan type</td><td>SAST</td></tr>
+          <tr><td><code>pip-audit / govulncheck / npm-audit</code></td><td>Per-language scan type</td><td>SCA</td></tr>
+          <tr><td><code>trivy-report.json</code></td><td>Trivy Scan</td><td>Container Scan</td></tr>
+          <tr><td><code>grype-report.json</code></td><td>Anchore Grype</td><td>Container Scan</td></tr>
+          <tr><td><code>sbom-cyclonedx.json</code></td><td>CycloneDX Scan</td><td>SBOM</td></tr>
+          <tr><td><code>zap-stg-report.json</code></td><td>ZAP Scan</td><td>DAST</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Stage 15 -->
+  <div class="stage-block">
+    <div class="stage-hdr" onclick="toggle(this)">
+      <div class="stage-num stg">15</div>
+      <span class="stage-hdr-title">Promote to Production 🔒</span>
+      <span class="stage-hdr-desc">Manual lead approval — merge staging → main</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="stage-bdy">
+      <p style="font-size:13px;color:#6b7280;margin-bottom:14px">The gateway to production. Runs on the <strong style="color:#111">staging branch</strong> with <code>when: manual</code>. A Tech Lead or SRE must click "Play" in the GitLab UI. The job then auto-merges <code>staging</code> into <code>main</code> via <code>git push origin staging:main</code>, triggering the PROD pipeline.</p>
+      <div class="job-card">
+        <h5>Job: promote_to_production <span class="tool-badge shared">Shared</span></h5>
+        <div class="detail-row">
+          <div><span class="dt">Branch: </span><code>staging</code></div>
+          <div><span class="dt">Trigger: </span><span class="tag-manual">Manual</span> — Lead/SRE approval</div>
+          <div><span class="dt">Mechanism: </span><code>git push origin staging:main</code></div>
+          <div><span class="dt">Auth: </span><code>oauth2:${GITLAB_PAT}</code></div>
+          <div><span class="dt">Result: </span>Triggers PROD pipeline on main branch</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage 16 -->
+  <div class="stage-block">
+    <div class="stage-hdr" onclick="toggle(this)">
+      <div class="stage-num prod">16</div>
+      <span class="stage-hdr-title">Deploy to Production 🔒</span>
+      <span class="stage-hdr-desc">Manual approval required — human-in-the-loop</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="stage-bdy">
+      <p style="font-size:13px;color:#6b7280">Runs on <code>main</code> branch. Same GitOps mechanism as staging — clones <code>infra-gitops</code> via <code>oauth2:${GITLAB_PAT}</code>, reads the staging image tag from the staging kustomization overlay, and updates the production overlay. Requires <code>when: manual</code> — a team member must explicitly click "Deploy". ArgoCD auto-syncs the production namespace.</p>
+    </div>
+  </div>
+
+  <!-- Stage 17 -->
+  <div class="stage-block">
+    <div class="stage-hdr" onclick="toggle(this)">
+      <div class="stage-num prod">17</div>
+      <span class="stage-hdr-title">Smoke Test (Production)</span>
+      <span class="stage-hdr-desc">Verify production is alive — failure triggers rollback consideration</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="stage-bdy">
+      <p style="font-size:13px;color:#6b7280">Same health + API checks as staging, using <code>wget</code> on <code>alpine:3.18</code>. Targets <code>https://${APP_NAME}.apps.yhakkache.tech</code> (no <code>prod-</code> prefix — matches SSL certificate SANs). If this fails, the rollback job becomes immediately relevant.</p>
+    </div>
+  </div>
+
+  <!-- Stage 18 -->
+  <div class="stage-block">
+    <div class="stage-hdr" onclick="toggle(this)">
+      <div class="stage-num prod">18</div>
+      <span class="stage-hdr-title">DAST (Production Baseline)</span>
+      <span class="stage-hdr-desc">Lightweight security scan on production</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="stage-bdy">
+      <p style="font-size:13px;color:#6b7280">Baseline-only ZAP scan on production using <code>mkdir -p /zap/wrk</code>. A full scan would generate too much traffic and risk performance impact on live users.</p>
+    </div>
+  </div>
+
+  <!-- Stage 19 -->
+  <div class="stage-block">
+    <div class="stage-hdr" onclick="toggle(this)">
+      <div class="stage-num prod">19</div>
+      <span class="stage-hdr-title">DefectDojo (Production Reports)</span>
+      <span class="stage-hdr-desc">Upload production ZAP scan to DefectDojo</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="stage-bdy">
+      <p style="font-size:13px;color:#6b7280">Uploads the production ZAP report to DefectDojo for tracking alongside staging findings. Uses <code>python:3.11-slim</code> with <code>apt-get install curl</code> (Alpine curl has musl TLS issues with HAProxy).</p>
+    </div>
+  </div>
+
+  <!-- Stage 20 -->
+  <div class="stage-block">
+    <div class="stage-hdr" onclick="toggle(this)">
+      <div class="stage-num prod">20</div>
+      <span class="stage-hdr-title">Rollback 🔒</span>
+      <span class="stage-hdr-desc">Emergency — revert to previous version</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="stage-bdy">
+      <p style="font-size:13px;color:#6b7280">Manual trigger, emergency-only. Clones <code>infra-gitops</code> via <code>oauth2:${GITLAB_PAT}</code> and uses <code>CI_COMMIT_BEFORE_SHA</code> to roll back to the previous image tag. ArgoCD detects the change and redeploys the old version.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ COMPARISON ══ -->
+<section id="comparison">
+  <div class="section-title">
+    <div class="s-icon">≡</div>
+    Tool Comparison Across Pipelines
+  </div>
+  <table class="dtable">
+    <thead>
+      <tr><th>#</th><th>Stage</th><th>Python</th><th>Go</th><th>Node.js</th><th>Shared?</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1-2</td><td>Secret Scan</td><td>GitLeaks + TruffleHog</td><td>GitLeaks + TruffleHog</td><td>GitLeaks + TruffleHog</td><td class="check">✓</td></tr>
+      <tr><td>3</td><td>SAST (generic)</td><td>Semgrep</td><td>Semgrep</td><td>Semgrep</td><td class="check">✓</td></tr>
+      <tr><td>4</td><td>SAST (lang)</td><td>Bandit</td><td>gosec</td><td>njsscan</td><td class="cross">✗</td></tr>
+      <tr><td>5</td><td>Linter</td><td class="dash">—</td><td>go vet</td><td>ESLint + security</td><td class="cross">✗</td></tr>
+      <tr><td>6</td><td>SCA (primary)</td><td>pip-audit</td><td>govulncheck</td><td>npm audit</td><td class="cross">✗</td></tr>
+      <tr><td>7</td><td>SCA (secondary)</td><td class="dash">—</td><td class="dash">—</td><td class="dash">—</td><td class="dash">—</td></tr>
+      <tr><td>8</td><td>Tests</td><td>pytest (26)</td><td>go test (17)</td><td>Jest (22)</td><td class="cross">✗</td></tr>
+      <tr><td>9</td><td>Build</td><td>Docker CLI (socket)</td><td>Docker CLI (socket)</td><td>Docker CLI (socket)</td><td class="check">✓</td></tr>
+      <tr><td>10-11</td><td>Container Scan</td><td>Trivy + Grype</td><td>Trivy + Grype</td><td>Trivy + Grype</td><td class="check">✓</td></tr>
+      <tr><td>12</td><td>SBOM</td><td>Syft</td><td>Syft</td><td>Syft</td><td class="check">✓</td></tr>
+      <tr><td>13</td><td>Sign</td><td>Cosign</td><td>Cosign</td><td>Cosign</td><td class="check">✓</td></tr>
+      <tr><td>14</td><td>Deploy</td><td>GitOps + ArgoCD</td><td>GitOps + ArgoCD</td><td>GitOps + ArgoCD</td><td class="check">✓</td></tr>
+      <tr><td>15</td><td>Promote Prod</td><td>git push (manual)</td><td>git push (manual)</td><td>git push (manual)</td><td class="check">✓</td></tr>
+      <tr><td>16</td><td>Smoke</td><td>wget (Alpine)</td><td>wget (Alpine)</td><td>wget (Alpine)</td><td class="check">✓</td></tr>
+      <tr><td>17</td><td>DAST</td><td>OWASP ZAP</td><td>OWASP ZAP</td><td>OWASP ZAP</td><td class="check">✓</td></tr>
+      <tr><td>18</td><td>Quality Gate</td><td>SonarQube</td><td>SonarQube</td><td>SonarQube</td><td class="check">✓</td></tr>
+      <tr><td>19</td><td>Vuln Mgmt</td><td>DefectDojo</td><td>DefectDojo</td><td>DefectDojo</td><td class="check">✓</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ══ ARTIFACTS ══ -->
+<section id="artifacts">
+  <div class="section-title">
+    <div class="s-icon">⬡</div>
+    Pipeline Artifacts
+  </div>
+  <p style="font-size:13px;color:#6b7280;margin-bottom:16px">Every pipeline run produces the following artifacts, stored for 7 days (SBOM for 30 days).</p>
+  <div class="artifact-grid">
+    <div class="artifact-item"><div class="af-name">gitleaks-report.json</div><div class="af-meta">Secret Scan · GitLeaks · 7d</div></div>
+    <div class="artifact-item"><div class="af-name">trufflehog-report.json</div><div class="af-meta">Secret Scan · TruffleHog · 7d</div></div>
+    <div class="artifact-item"><div class="af-name">semgrep-report.json</div><div class="af-meta">SAST · Semgrep · 7d</div></div>
+    <div class="artifact-item"><div class="af-name">bandit / gosec / njsscan</div><div class="af-meta">SAST · Per-language · 7d</div></div>
+    <div class="artifact-item"><div class="af-name">pip-audit / govulncheck / npm-audit</div><div class="af-meta">SCA · Per-language · 7d</div></div>
+    <div class="artifact-item"><div class="af-name">coverage.xml / .out / lcov</div><div class="af-meta">Tests · Coverage · 7d</div></div>
+    <div class="artifact-item"><div class="af-name">junit-report.xml</div><div class="af-meta">Tests · JUnit · 7d</div></div>
+    <div class="artifact-item"><div class="af-name">trivy-report.json</div><div class="af-meta">Container Scan · Trivy · 7d</div></div>
+    <div class="artifact-item"><div class="af-name">grype-report.json</div><div class="af-meta">Container Scan · Grype · 7d</div></div>
+    <div class="artifact-item"><div class="af-name">sbom-cyclonedx.json</div><div class="af-meta">SBOM · CycloneDX (OWASP) · 30d</div></div>
+    <div class="artifact-item"><div class="af-name">sbom-spdx.json</div><div class="af-meta">SBOM · SPDX (ISO) · 30d</div></div>
+    <div class="artifact-item"><div class="af-name">zap-*-report.json/html</div><div class="af-meta">DAST · OWASP ZAP · 7d</div></div>
+  </div>
+</section>
+
+<!-- ══ VARIABLES ══ -->
+<section id="variables">
+  <div class="section-title">
+    <div class="s-icon">⚿</div>
+    CI/CD Variables
+  </div>
+  <p style="font-size:13px;color:#6b7280;margin-bottom:16px">Configured in GitLab → Settings → CI/CD → Variables.</p>
+  <table class="dtable">
+    <thead>
+      <tr><th>Variable</th><th>Description</th><th>Masked</th><th>Used By</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>HARBOR_USER</code></td><td>Harbor registry username</td><td class="check">✓</td><td>Build, Container Scan, SBOM, Sign</td></tr>
+      <tr><td><code>HARBOR_PASSWORD</code></td><td>Harbor registry password</td><td class="check">✓</td><td>Build, Container Scan, SBOM, Sign</td></tr>
+      <tr><td><code>SONAR_HOST_URL</code></td><td>SonarQube instance URL</td><td class="cross">✗</td><td>Quality Gate</td></tr>
+      <tr><td><code>SONAR_TOKEN</code></td><td>SonarQube project analysis token</td><td class="check">✓</td><td>Quality Gate</td></tr>
+      <tr><td><code>DEFECTDOJO_TOKEN</code></td><td>DefectDojo API token</td><td class="check">✓</td><td>DefectDojo uploads</td></tr>
+      <tr><td><code>COSIGN_KEY</code></td><td>Cosign private key (signing)</td><td class="check">✓</td><td>Image signing</td></tr>
+      <tr><td><code>COSIGN_PASSWORD</code></td><td>Cosign key passphrase</td><td class="check">✓</td><td>Image signing</td></tr>
+      <tr><td><code>COSIGN_PUB</code></td><td>Cosign public key (verification)</td><td class="cross">✗</td><td>Image verification</td></tr>
+      <tr><td><code>GITLAB_PAT</code></td><td>Personal Access Token for cross-project access</td><td class="check">✓</td><td>Promote, Deploy STG, Deploy PROD, Rollback, DefectDojo artifact download</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ══ INFRASTRUCTURE ══ -->
+<section id="infrastructure">
+  <div class="section-title">
+    <div class="s-icon"><i data-lucide="server" class="w-4 h-4 text-white"></i></div>
+    Infrastructure
+  </div>
+  <p style="font-size:13px;color:#6b7280;margin-bottom:16px">Self-hosted on DigitalOcean + GCP, interconnected via Tailscale mesh VPN.</p>
+  <div class="infra-grid">
+    <div class="infra-item">
+      <div class="infra-icon"><img src="https://about.gitlab.com/images/press/logo/svg/gitlab-logo-500.svg" alt="GitLab" style="height:40px;object-fit:contain;margin:0 auto;display:block"></div>
+      <div class="infra-name">GitLab.com</div>
+      <div class="infra-desc">Source control &amp; CI/CD engine (SaaS)</div>
+      <div class="infra-self" style="background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe">SaaS + Self-Hosted Runner</div>
+    </div>
+    <div class="infra-item">
+      <div class="infra-icon"><img src="https://goharbor.io/img/logos/harbor-horizontal-color.svg" alt="Harbor" style="height:40px;object-fit:contain;margin:0 auto;display:block"></div>
+      <div class="infra-name">Harbor</div>
+      <div class="infra-desc">Private container registry</div>
+      <div class="infra-self">Self-Hosted</div>
+    </div>
+    <div class="infra-item">
+      <div class="infra-icon"><img src="https://assets-eu-01.kc-usercontent.com/ef593040-b591-0198-9506-ed88b30bc023/8e59bcad-6e39-41dc-abd9-a0e251e8d63f/Sonar%20%282%29.svg?w=128&h=32&dpr=2&fit=crop&q=80" alt="SonarQube" style="height:40px;object-fit:contain;margin:0 auto;display:block"></div>
+      <div class="infra-name">SonarQube</div>
+      <div class="infra-desc">Code quality &amp; coverage</div>
+      <div class="infra-self">Self-Hosted</div>
+    </div>
+    <div class="infra-item">
+      <div class="infra-icon"><img src="https://defectdojo.com/hubfs/Theme_2025/images/logo-img.svg" alt="DefectDojo" style="height:40px;object-fit:contain;margin:0 auto;display:block"></div>
+      <div class="infra-name">DefectDojo</div>
+      <div class="infra-desc">Vulnerability management</div>
+      <div class="infra-self">Self-Hosted</div>
+    </div>
+    <div class="infra-item">
+      <div class="infra-icon"><img src="https://k3s.io/img/k3s-logo-light.svg" alt="K3s" style="height:40px;object-fit:contain;margin:0 auto;display:block"></div>
+      <div class="infra-name">K3s Cluster</div>
+      <div class="infra-desc">Kubernetes (master + worker)</div>
+      <div class="infra-self">Self-Hosted</div>
+    </div>
+    <div class="infra-item">
+      <div class="infra-icon"><img src="https://argo-cd.readthedocs.io/en/stable/assets/logo.png" alt="ArgoCD" style="height:40px;object-fit:contain;margin:0 auto;display:block"></div>
+      <div class="infra-name">ArgoCD</div>
+      <div class="infra-desc">GitOps CD — auto-syncs from infra-gitops repo</div>
+      <div class="infra-self">Self-Hosted</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ STOP POINTS ══ -->
+<section id="stoppoints">
+  <div class="section-title">
+    <div class="s-icon">⊘</div>
+    Pipeline Stop Points
+  </div>
+  <p style="font-size:13px;color:#6b7280;margin-bottom:16px">These jobs block the pipeline on failure — the security and quality gates.</p>
+  <table class="dtable">
+    <thead><tr><th>#</th><th>Stage</th><th>Job</th><th>Rationale</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Secret Scan</td><td>GitLeaks</td><td>Secrets in code must never be built into an image</td></tr>
+      <tr><td>2</td><td>Secret Scan</td><td>TruffleHog</td><td><span class="tag-pass">allow_failure</span> — only verified secrets; false positives common</td></tr>
+      <tr><td>3</td><td>Test</td><td>Unit Tests</td><td>Broken logic must not be deployed</td></tr>
+      <tr><td>4</td><td>Build</td><td>Docker Build</td><td>No image = nothing to deploy</td></tr>
+      <tr><td>5</td><td>SBOM</td><td>Syft</td><td><span class="tag-stop">Blocks pipeline</span> — supply chain transparency is mandatory</td></tr>
+      <tr><td>6</td><td>Sign</td><td>Cosign</td><td><span class="tag-stop">Blocks pipeline</span> — unsigned images must not be deployed</td></tr>
+      <tr><td>7</td><td>Deploy STG</td><td>GitOps Deploy</td><td>Must deploy to staging before validation</td></tr>
+      <tr><td>8</td><td>Smoke STG</td><td>Health Check</td><td>Application must be alive before further testing</td></tr>
+      <tr><td>9</td><td>Quality Gate</td><td>SonarQube</td><td>Code quality threshold — no production without passing</td></tr>
+      <tr><td>10</td><td>Promote PROD</td><td>promote_to_production</td><td><span class="tag-manual">Manual</span> — Lead/SRE approves merge to main</td></tr>
+      <tr><td>11</td><td>Deploy PROD</td><td>GitOps Deploy</td><td><span class="tag-manual">Manual</span> — requires human approval</td></tr>
+      <tr><td>12</td><td>Smoke PROD</td><td>Health Check</td><td>Production failure = immediate rollback consideration</td></tr>
+      <tr><td>13</td><td>Rollback</td><td>Rollback</td><td><span class="tag-manual">Manual</span> — emergency revert</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</div><!-- /container -->
+
+<footer>
+  <p>DevSecOps Pipeline Documentation &mdash; <a href="https://yhakkache.tech">Yassine Hakkache</a></p>
+</footer>
+
+<script>
+  function toggle(hdr) {
+    const body = hdr.nextElementSibling;
+    const chevron = hdr.querySelector('.chevron');
+    const isOpen = body.classList.toggle('open');
+    chevron.style.transform = isOpen ? 'rotate(180deg)' : '';
+  }
+</script>
+</body>
+</html>
